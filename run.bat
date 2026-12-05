@@ -199,10 +199,12 @@ exit /b %errorlevel%
 REM ----------------------------------------------------------------------------
 :target_serve
 call :target_dirs || exit /b 1
+set "_PORT=8000"
+if defined PORT set "_PORT=%PORT%"
 if defined HOST (
-    "%PY%" main.py serve --host %HOST% --port %PORT%
+    "%PY%" main.py serve --host %HOST% --port %_PORT%
 ) else (
-    "%PY%" main.py serve --port %PORT%
+    "%PY%" main.py serve --port %_PORT%
 )
 exit /b %errorlevel%
 
@@ -234,12 +236,12 @@ call :target_dirs || exit /b 1
 set "DEV_HOST=127.0.0.1"
 if defined HOST set "DEV_HOST=%HOST%"
 echo   XApply dev server on http://%DEV_HOST%:%PORT%
-"%BIN%\uvicorn.exe" asgi:app --host %DEV_HOST% --port %PORT% --reload ^
-  --reload-include "*.py" --reload-include "*.html" --reload-include "*.css" ^
-  --reload-exclude ".browser_profile/*" --reload-exclude "logs/*" ^
-  --reload-exclude "output_resumes/*" --reload-exclude "%VENV%/*" ^
-  --reload-exclude "*.db" --reload-exclude "*.pdf" --reload-exclude "*.png" ^
-  --reload-exclude "settings.local.json" --reload-exclude "__pycache__/*"
+"%PY%" -m uvicorn asgi:app --host %DEV_HOST% --port %PORT% --reload ^
+  --reload-include=*.py --reload-include=*.html --reload-include=*.css ^
+  --reload-exclude=.browser_profile/* --reload-exclude=logs/* ^
+  --reload-exclude=output_resumes/* --reload-exclude=%VENV%/* ^
+  --reload-exclude=*.db --reload-exclude=*.pdf --reload-exclude=*.png ^
+  --reload-exclude=settings.local.json --reload-exclude=__pycache__/*
 exit /b %errorlevel%
 
 REM ----------------------------------------------------------------------------
